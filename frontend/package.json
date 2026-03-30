@@ -1,0 +1,32 @@
+{
+  "name": "littlesay-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc && vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext .vue,.ts,.tsx",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "vue": "^3.4.0",
+    "vue-router": "^4.3.0",
+    "pinia": "^2.1.7",
+    "vant": "^4.9.0",
+    "axios": "^1.6.8",
+    "@vueuse/core": "^10.9.0"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0",
+    "@vitejs/plugin-vue": "^5.0.4",
+    "typescript": "^5.4.0",
+    "vue-tsc": "^2.0.6",
+    "@vue/tsconfig": "^0.5.1",
+    "unplugin-vue-components": "^0.27.0",
+    "unplugin-auto-import": "^0.18.0",
+    "postcss-px-to-viewport-8-plugin": "^1.2.4",
+    "@types/node": "^20.12.0"
+  }
+}
