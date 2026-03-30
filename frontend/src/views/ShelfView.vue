@@ -22,9 +22,11 @@
     <!-- Shelf list -->
     <van-pull-refresh v-else v-model="refreshing" @refresh="onRefresh">
       <div class="shelf-list">
-        <div
+        <van-swipe-cell
           v-for="item in store.items"
           :key="`${item.sourceId}_${item.bookId}`"
+        >
+        <div
           class="shelf-item"
           @click="goToBook(item)"
         >
@@ -36,9 +38,7 @@
             lazy-load
           >
             <template #error>
-              <div class="cover-placeholder">
-                <van-icon name="photo-fail" />
-              </div>
+              <img src="/bookfm.png" class="cover-default" alt="默认封面" />
             </template>
           </van-image>
 
@@ -60,6 +60,16 @@
             </van-button>
           </div>
         </div>
+          <template #right>
+            <van-button
+              square
+              type="danger"
+              text="删除"
+              class="shelf-delete-btn"
+              @click="onDelete(item)"
+            />
+          </template>
+        </van-swipe-cell>
       </div>
     </van-pull-refresh>
 
@@ -70,6 +80,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { showToast, showConfirmDialog } from 'vant'
 import type { ShelfItem } from '@shared/shelf'
 import type { ReadingProgress } from '@shared/progress'
 import { useShelfStore } from '@/stores/shelf'
@@ -94,6 +105,23 @@ async function onRefresh() {
 
 function goToBook(item: ShelfItem) {
   router.push(`/book/${item.sourceId}/${item.bookId}`)
+}
+
+async function onDelete(item: ShelfItem) {
+  try {
+    await showConfirmDialog({
+      title: '移出书架',
+      message: `确认移除《${item.title}》？`,
+    })
+  } catch {
+    return
+  }
+  try {
+    await store.removeBook(item.sourceId, item.bookId)
+    showToast('已移出书架')
+  } catch {
+    showToast('操作失败，请重试')
+  }
 }
 
 function continueReading(item: ShelfItem) {
@@ -150,14 +178,10 @@ onMounted(async () => {
   background-color: var(--color-border);
 }
 
-.cover-placeholder {
+.cover-default {
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-disabled);
-  font-size: 24px;
+  object-fit: cover;
 }
 
 .shelf-info {
@@ -196,5 +220,9 @@ onMounted(async () => {
 .shelf-read-btn {
   margin-top: auto;
   align-self: flex-start;
+}
+
+.shelf-delete-btn {
+  height: 100%;
 }
 </style>

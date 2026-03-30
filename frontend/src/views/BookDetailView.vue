@@ -28,9 +28,7 @@
           lazy-load
         >
           <template #error>
-            <div class="cover-placeholder">
-              <van-icon name="photo-fail" size="32" />
-            </div>
+            <img src="/bookfm.png" class="cover-default" alt="默认封面" />
           </template>
         </van-image>
 
@@ -248,13 +246,10 @@ onMounted(async () => {
   background-color: var(--color-border);
 }
 
-.cover-placeholder {
+.cover-default {
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-disabled);
+  object-fit: cover;
 }
 
 .book-meta {

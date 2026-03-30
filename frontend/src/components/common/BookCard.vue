@@ -8,9 +8,7 @@
       lazy-load
     >
       <template #error>
-        <div class="cover-error">
-          <van-icon name="photo-fail" size="20" />
-        </div>
+        <img src="/bookfm.png" class="cover-default" alt="默认封面" />
       </template>
     </van-image>
 
@@ -83,13 +81,10 @@ const statusLabel = computed(() => {
   background-color: var(--color-border);
 }
 
-.cover-error {
+.cover-default {
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-disabled);
+  object-fit: cover;
 }
 
 .book-card__info {

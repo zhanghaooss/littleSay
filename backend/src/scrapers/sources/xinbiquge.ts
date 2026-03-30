@@ -1,4 +1,5 @@
 import * as https from 'https'
+import * as zlib from 'zlib'
 import * as cheerio from 'cheerio'
 import type { ISourceAdapter } from '../base/ISourceAdapter'
 import type { SearchBookItem } from '@shared/search'
@@ -81,6 +82,7 @@ export class XinbiqugeAdapter implements ISourceAdapter {
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Encoding': 'gzip, deflate',
         'Accept-Language': 'zh-CN,zh;q=0.9',
         'Referer': BASE_URL + '/',
       }
@@ -100,16 +102,25 @@ export class XinbiqugeAdapter implements ISourceAdapter {
 
       const req = https.request(opts, res => {
         this.parseCookies(res.headers['set-cookie'])
+        const statusCode = res.statusCode ?? 0
+        if (statusCode >= 400) {
+          res.resume()
+          reject(new Error(`HTTP ${statusCode}`))
+          return
+        }
+
+        const encoding = res.headers['content-encoding']
         const chunks: Buffer[] = []
-        res.on('data', (c: Buffer) => chunks.push(c))
-        res.on('end', () => {
-          const statusCode = res.statusCode ?? 0
-          if (statusCode >= 400) {
-            reject(new Error(`HTTP ${statusCode}`))
-            return
-          }
-          resolve(Buffer.concat(chunks).toString('utf-8'))
-        })
+        const stream =
+          encoding === 'gzip'
+            ? res.pipe(zlib.createGunzip())
+            : encoding === 'deflate'
+              ? res.pipe(zlib.createInflate())
+              : res
+
+        stream.on('data', (c: Buffer) => chunks.push(c))
+        stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')))
+        stream.on('error', reject)
       })
 
       req.setTimeout(TIMEOUT_MS, () => {
@@ -160,6 +171,9 @@ export class XinbiqugeAdapter implements ISourceAdapter {
       }).toString()
 
       const html = await this.post('/search/', body)
+      if (html.includes('请休息一会') || html.trim().startsWith('<script>alert')) {
+        throw new ScraperError('搜索频率过高，请稍后再试', this.sourceId)
+      }
       const $ = cheerio.load(html)
       const items: SearchBookItem[] = []
 

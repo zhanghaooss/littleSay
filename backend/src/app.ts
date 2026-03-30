@@ -1,5 +1,6 @@
 import Fastify from 'fastify'
 import helmet from '@fastify/helmet'
+import compress from '@fastify/compress'
 import cors from '@fastify/cors'
 import rateLimit from '@fastify/rate-limit'
 import type { FastifyInstance } from 'fastify'
@@ -32,6 +33,12 @@ export async function buildApp(): Promise<FastifyInstance> {
   // Security middleware
   await app.register(helmet, {
     contentSecurityPolicy: false,
+  })
+
+  await app.register(compress, {
+    global: true,
+    encodings: ['gzip', 'deflate'],
+    threshold: 1024,
   })
 
   await app.register(cors, {
