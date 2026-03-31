@@ -1,15 +1,22 @@
 <template>
   <div class="home-view page-container">
-    <!-- Header search bar -->
+    <!-- Brand header -->
     <div class="home-header">
-      <van-search
-        v-model="inputKeyword"
-        placeholder="搜索小说名、作者名"
-        show-action
-        action-text="搜索"
-        @search="handleSearch"
-        @click-action="handleSearch"
-      />
+      <div class="brand-area">
+        <p class="brand-name">LittleSay</p>
+        <p class="brand-slogan">发现好故事</p>
+      </div>
+      <div class="search-wrap">
+        <van-search
+          v-model="inputKeyword"
+          placeholder="搜索小说名、作者名"
+          show-action
+          action-text="搜索"
+          shape="round"
+          @search="handleSearch"
+          @click-action="handleSearch"
+        />
+      </div>
     </div>
 
     <!-- History section -->
@@ -22,9 +29,8 @@
         <van-tag
           v-for="word in store.history"
           :key="word"
-          plain
-          size="medium"
           class="history-tag"
+          round
           @click="handleHistoryClick(word)"
         >
           {{ word }}
@@ -37,7 +43,6 @@
       <van-empty description="搜索您感兴趣的小说" />
     </div>
 
-    <!-- Bottom tab bar -->
     <BottomTabBar />
   </div>
 </template>
@@ -81,11 +86,39 @@ function handleClearHistory() {
 }
 
 .home-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  background: linear-gradient(135deg, #3a56e8 0%, #6b48d6 100%);
   padding-top: var(--safe-area-top);
-  background-color: var(--color-bg-white);
+  padding-bottom: 4px;
+}
+
+.brand-area {
+  padding: 20px 20px 12px;
+}
+
+.brand-name {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 1px;
+}
+
+.brand-slogan {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 2px;
+}
+
+.search-wrap {
+  padding: 0 8px 8px;
+}
+
+.search-wrap :deep(.van-search) {
+  background-color: transparent;
+  padding: 0;
+}
+
+.search-wrap :deep(.van-search__content) {
+  background-color: rgba(255, 255, 255, 0.95);
 }
 
 .history-section {
@@ -119,6 +152,11 @@ function handleClearHistory() {
 
 .history-tag {
   cursor: pointer;
+  background-color: var(--color-bg-white);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  padding: 4px 12px;
+  font-size: 13px;
 }
 
 .home-empty {

@@ -6,7 +6,7 @@
     </div>
 
     <!-- Loading skeleton -->
-    <SkeletonList v-if="store.loading && store.items.length === 0" :count="5" />
+    <SkeletonList v-if="store.loading && store.items.length === 0" :count="6" />
 
     <!-- Empty shelf -->
     <van-empty
@@ -19,55 +19,55 @@
       </template>
     </van-empty>
 
-    <!-- Shelf list -->
+    <!-- Shelf grid -->
     <van-pull-refresh v-else v-model="refreshing" @refresh="onRefresh">
-      <div class="shelf-list">
+      <div class="shelf-grid">
         <van-swipe-cell
           v-for="item in store.items"
           :key="`${item.sourceId}_${item.bookId}`"
+          class="shelf-swipe-cell"
         >
-        <div
-          class="shelf-item"
-          @click="goToBook(item)"
-        >
-          <van-image
-            class="shelf-cover"
-            :src="item.cover"
-            fit="cover"
-            radius="4"
-            lazy-load
-          >
-            <template #error>
-              <img src="/bookfm.png" class="cover-default" alt="默认封面" />
-            </template>
-          </van-image>
-
-          <div class="shelf-info">
-            <p class="shelf-title ellipsis">{{ item.title }}</p>
-            <p class="shelf-author ellipsis">{{ item.author }}</p>
-            <p class="shelf-latest ellipsis">{{ item.latestChapter }}</p>
-            <div class="shelf-progress" v-if="getProgress(item)">
-              <span class="progress-text">读至：{{ getProgress(item)?.chapterTitle }}</span>
+          <div class="shelf-card" @click="goToBook(item)">
+            <div class="card-cover-wrap">
+              <van-image
+                class="card-cover"
+                :src="item.cover"
+                fit="cover"
+                lazy-load
+              >
+                <template #error>
+                  <img src="/bookfm.png" class="cover-default" alt="默认封面" />
+                </template>
+              </van-image>
+              <div v-if="getProgress(item)" class="card-progress-bar">
+                <div
+                  class="card-progress-fill"
+                  :style="{ width: `${getProgress(item)?.scrollPercent ?? 0}%` }"
+                />
+              </div>
             </div>
-            <van-button
-              type="primary"
-             
-              plain
-              class="shelf-read-btn"
-              @click.stop="continueReading(item)"
-            >
-              继续阅读
-            </van-button>
+            <div class="card-info">
+              <p class="card-title ellipsis-2">{{ item.title }}</p>
+              <p class="card-author ellipsis">{{ item.author }}</p>
+              <p v-if="getProgress(item)" class="card-progress-text ellipsis">
+                读至：{{ getProgress(item)?.chapterTitle }}
+              </p>
+              <van-button
+                type="primary"
+                size="mini"
+                plain
+                class="card-read-btn"
+                @click.stop="continueReading(item)"
+              >
+                继续阅读
+              </van-button>
+            </div>
           </div>
-        </div>
           <template #right>
-            <van-button
-              square
-              type="danger"
-              text="删除"
-              class="shelf-delete-btn"
-              @click="onDelete(item)"
-            />
+            <div class="delete-action" @click="onDelete(item)">
+              <van-icon name="delete-o" size="20" />
+              <span>删除</span>
+            </div>
           </template>
         </van-swipe-cell>
       </div>
@@ -135,7 +135,6 @@ function continueReading(item: ShelfItem) {
 
 onMounted(async () => {
   await store.fetchShelf()
-  // Fetch progress for all shelf items
   for (const item of store.items) {
     progressStore.fetchProgress(item.sourceId, item.bookId)
   }
@@ -152,30 +151,37 @@ onMounted(async () => {
   padding-top: var(--safe-area-top);
 }
 
-.shelf-list {
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.shelf-item {
-  display: flex;
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
-  background-color: var(--color-bg-white);
-  border-radius: 8px;
   padding: 12px;
-  cursor: pointer;
-  active-opacity: 0.7;
 }
 
-.shelf-cover {
-  width: 70px;
-  height: 93px;
-  flex-shrink: 0;
-  border-radius: 4px;
+.shelf-swipe-cell {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.shelf-card {
+  background-color: var(--color-bg-white);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.card-cover-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   background-color: var(--color-border);
+}
+
+.card-cover {
+  width: 100%;
+  height: 100%;
 }
 
 .cover-default {
@@ -184,45 +190,63 @@ onMounted(async () => {
   object-fit: cover;
 }
 
-.shelf-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.card-progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: rgba(255, 255, 255, 0.3);
 }
 
-.shelf-title {
-  font-size: 15px;
+.card-progress-fill {
+  height: 100%;
+  background-color: var(--color-primary);
+  transition: width 0.3s ease;
+  min-width: 4px;
+}
+
+.card-info {
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.card-title {
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--color-text-primary);
 }
 
-.shelf-author {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-}
-
-.shelf-latest {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-}
-
-.shelf-progress {
-  margin-top: 2px;
-}
-
-.progress-text {
+.card-author {
   font-size: 11px;
-  color: var(--color-primary);
+  color: var(--color-text-secondary);
 }
 
-.shelf-read-btn {
-  margin-top: auto;
+.card-progress-text {
+  font-size: 10px;
+  color: var(--color-primary);
+  margin-top: 1px;
+}
+
+.card-read-btn {
+  margin-top: 6px;
   align-self: flex-start;
 }
 
-.shelf-delete-btn {
+.delete-action {
+  width: 64px;
   height: 100%;
+  background-color: var(--color-danger);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  cursor: pointer;
 }
 </style>

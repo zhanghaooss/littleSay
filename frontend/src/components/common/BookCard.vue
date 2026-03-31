@@ -4,7 +4,7 @@
       class="book-card__cover"
       :src="item.cover"
       fit="cover"
-      radius="4"
+      radius="6"
       lazy-load
     >
       <template #error>
@@ -15,26 +15,11 @@
     <div class="book-card__info">
       <p class="book-card__title ellipsis-2">{{ item.title }}</p>
       <p class="book-card__author ellipsis">{{ item.author }}</p>
-      <div class="book-card__tags">
-        <van-tag plain type="primary" class="book-card__source">
-          {{ item.sourceName }}
-        </van-tag>
-        <van-tag
-          v-if="item.category"
-          plain
-         
-        >
-          {{ item.category }}
-        </van-tag>
-        <van-tag
-          plain
-          :type="item.status === 'completed' ? 'success' : 'warning'"
-         
-        >
-          {{ statusLabel }}
-        </van-tag>
-      </div>
       <p class="book-card__latest ellipsis">{{ item.latestChapter }}</p>
+      <div class="book-card__footer">
+        <van-tag plain type="primary" class="book-card__source">{{ item.sourceName }}</van-tag>
+        <span class="book-card__status" :class="statusClass">{{ statusLabel }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -55,13 +40,18 @@ const statusLabel = computed(() => {
   }
   return map[props.item.status] ?? '未知'
 })
+
+const statusClass = computed(() => ({
+  'status--ongoing': props.item.status === 'ongoing',
+  'status--completed': props.item.status === 'completed',
+}))
 </script>
 
 <style scoped>
 .book-card {
   display: flex;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 14px;
+  padding: 14px 16px;
   background-color: var(--color-bg-white);
   border-bottom: 1px solid var(--color-border);
   cursor: pointer;
@@ -69,16 +59,17 @@ const statusLabel = computed(() => {
 }
 
 .book-card:active {
-  background-color: #f5f5f5;
+  background-color: #f0f2ff;
 }
 
 .book-card__cover {
-  width: 64px;
-  height: 85px;
+  width: 80px;
+  height: 106px;
   flex-shrink: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   overflow: hidden;
   background-color: var(--color-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .cover-default {
@@ -92,13 +83,13 @@ const statusLabel = computed(() => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .book-card__title {
   font-size: 15px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
   color: var(--color-text-primary);
 }
 
@@ -107,16 +98,33 @@ const statusLabel = computed(() => {
   color: var(--color-text-secondary);
 }
 
-.book-card__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 2px;
-}
-
 .book-card__latest {
   font-size: 12px;
   color: var(--color-text-secondary);
   margin-top: auto;
+}
+
+.book-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.book-card__source {
+  font-size: 11px;
+}
+
+.book-card__status {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.status--ongoing {
+  color: var(--color-warning);
+}
+
+.status--completed {
+  color: var(--color-success);
 }
 </style>

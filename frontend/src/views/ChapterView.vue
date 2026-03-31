@@ -5,6 +5,9 @@
     :style="readerStyle"
     @click="handleContentClick"
   >
+    <!-- Reading progress bar -->
+    <div class="reading-progress-bar" :style="{ width: `${scrollProgress}%` }" />
+
     <!-- Top toolbar -->
     <ReaderToolbar
       :visible="toolbarVisible"
@@ -159,6 +162,12 @@ const toolbarVisible = ref(false)
 const showToc = ref(false)
 const showSettings = ref(false)
 const contentRef = ref<HTMLElement | null>(null)
+const scrollProgress = ref(0)
+
+function updateScrollProgress() {
+  const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
+  scrollProgress.value = docHeight > 0 ? Math.round((window.scrollY / docHeight) * 100) : 0
+}
 
 const themes: { value: ReaderTheme; label: string; bg: string; color: string }[] = [
   { value: 'white', label: '白', bg: '#ffffff', color: '#333333' },
@@ -270,10 +279,12 @@ function saveProgress() {
 onMounted(async () => {
   await loadChapter()
   loadToc()
+  window.addEventListener('scroll', updateScrollProgress, { passive: true })
 })
 
 onUnmounted(() => {
   saveProgress()
+  window.removeEventListener('scroll', updateScrollProgress)
 })
 </script>
 
@@ -283,6 +294,17 @@ onUnmounted(() => {
   position: relative;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+.reading-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #4f6ef7, #9b6fe8);
+  z-index: 300;
+  transition: width 0.1s linear;
+  pointer-events: none;
 }
 
 .chapter-loading {

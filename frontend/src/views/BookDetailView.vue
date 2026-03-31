@@ -18,37 +18,38 @@
     <ErrorState v-else-if="error" :message="error" :on-retry="loadData" />
 
     <template v-else-if="book">
-      <!-- Book info header -->
-      <div class="book-header">
-        <van-image
-          class="book-cover"
-          :src="book.cover"
-          fit="cover"
-          radius="4"
-          lazy-load
-        >
-          <template #error>
-            <img src="/bookfm.png" class="cover-default" alt="默认封面" />
-          </template>
-        </van-image>
+      <!-- Hero banner -->
+      <div class="book-hero">
+        <div class="hero-bg" :style="{ backgroundImage: `url(${book.cover || '/bookfm.png'})` }" />
+        <div class="hero-gradient" />
+        <div class="hero-content">
+          <van-image
+            class="book-cover"
+            :src="book.cover"
+            fit="cover"
+            radius="6"
+            lazy-load
+          >
+            <template #error>
+              <img src="/bookfm.png" class="cover-default" alt="默认封面" />
+            </template>
+          </van-image>
+          <div class="book-meta">
+            <h1 class="book-title ellipsis-2">{{ book.title }}</h1>
+            <p class="book-author">{{ book.author }}</p>
+            <div class="book-tags">
+              <van-tag plain type="primary">{{ book.sourceName }}</van-tag>
+              <van-tag
+                plain
+                :type="book.status === 'completed' ? 'success' : 'warning'"
 
-        <div class="book-meta">
-          <h1 class="book-title ellipsis-2">{{ book.title }}</h1>
-          <p class="book-author">{{ book.author }}</p>
-          <div class="book-tags">
-            <van-tag plain type="primary">{{ book.sourceName }}</van-tag>
-            <van-tag
-              plain
-              :type="book.status === 'completed' ? 'success' : 'warning'"
-             
-            >
-              {{ statusLabel }}
-            </van-tag>
-            <van-tag v-if="book.category" plain>{{ book.category }}</van-tag>
+              >
+                {{ statusLabel }}
+              </van-tag>
+              <van-tag v-if="book.category" plain>{{ book.category }}</van-tag>
+            </div>
+            <p class="book-stats">{{ book.chapterCount }} 章 · {{ book.latestChapter }}</p>
           </div>
-          <p class="book-stats">
-            {{ book.chapterCount }} 章 · {{ book.latestChapter }}
-          </p>
         </div>
       </div>
 
@@ -230,20 +231,43 @@ onMounted(async () => {
   padding: 16px;
 }
 
-.book-header {
+.book-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 24px 16px 28px;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(24px) brightness(0.35);
+  transform: scale(1.15);
+}
+
+.hero-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
   display: flex;
   gap: 16px;
-  padding: 16px;
-  background-color: var(--color-bg-white);
+  align-items: flex-end;
 }
 
 .book-cover {
-  width: 90px;
-  height: 120px;
+  width: 100px;
+  height: 133px;
   flex-shrink: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   overflow: hidden;
   background-color: var(--color-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
 .cover-default {
@@ -262,13 +286,14 @@ onMounted(async () => {
 
 .book-title {
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
+  color: #ffffff;
 }
 
 .book-author {
   font-size: 13px;
-  color: var(--color-text-secondary);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .book-tags {
@@ -279,8 +304,8 @@ onMounted(async () => {
 
 .book-stats {
   font-size: 12px;
-  color: var(--color-text-secondary);
-  margin-top: auto;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 2px;
 }
 
 .book-actions {

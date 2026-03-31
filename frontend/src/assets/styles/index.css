@@ -67,8 +67,8 @@ input, textarea {
    ============================================= */
 :root {
   /* Brand */
-  --color-primary: #1989fa;
-  --color-primary-light: #e8f3ff;
+  --color-primary: #4f6ef7;
+  --color-primary-light: #eef0fe;
   --color-danger: #ee0a24;
   --color-warning: #ff976a;
   --color-success: #07c160;
